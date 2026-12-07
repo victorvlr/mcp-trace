@@ -1,6 +1,20 @@
 import { spawn } from "node:child_process";
 import { createWriteStream, type WriteStream } from "node:fs";
 import { extractToolName, LineFrameParser } from "./parser.js";
+
+const SENSITIVE_KEYS = new Set(["api_key", "apikey", "token", "secret", "password", "authorization"]);
+
+export function redactPayload(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactPayload);
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = SENSITIVE_KEYS.has(key.toLowerCase()) ? "[REDACTED]" : redactPayload(child);
+    }
+    return out;
+  }
+  return value;
+}
 import type { JsonRpcMessage, TraceRecord } from "./types.js";
 
 export interface ProxyOptions {
