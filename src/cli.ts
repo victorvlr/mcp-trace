@@ -11,7 +11,7 @@ const MAX_TIMEOUT_MS = 2147483647;
 const HELP = `mcp-trace v0.1.0 — Zero-dependency MCP stdio proxy, profiler & replay debugger
 
 Usage:
-  mcp-trace [--out <file.jsonl>] [--quiet] -- <server-cmd> [args...]
+  mcp-trace [--out <file.jsonl>] [--quiet] [--redact] -- <server-cmd> [args...]
   mcp-trace inspect <trace.jsonl> [--json]
   mcp-trace replay <trace.jsonl> [--timeout <ms>] -- <server-cmd> [args...]
   mcp-trace --help
@@ -89,8 +89,9 @@ async function main(): Promise<void> {
   const outIdx = flags.indexOf("--out");
   const outFile = outIdx !== -1 ? flags[outIdx + 1] : undefined;
   const quiet = flags.includes("--quiet");
+  const redact = flags.includes("--redact");
 
-  const code = await runProxy({ command, args: cmdArgs, outFile, quiet });
+  const code = await runProxy({ command, args: cmdArgs, outFile, quiet, redact });
   process.exit(code);
 }
 
